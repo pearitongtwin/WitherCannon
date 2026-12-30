@@ -1,4 +1,4 @@
-# Unstable Wither Cannon
+# Unstable Wither Cannon (Fabric)
 
 Made by **Pearit**. All credit goes to Pearit, see [CREDITS.txt](CREDITS.txt).
 
