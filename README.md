@@ -4,10 +4,9 @@ Made by **Pearit**. All credit goes to Pearit, see [CREDITS.txt](CREDITS.txt).
 
 One to one creation of Unstable SMP's wither cannon. I pulled the numbers from a Flashback recording of the real one ("Wither Cannon Fail #9"): 2000 blue wither skulls fired straight down in a cone.
 
-Its a fishing rod. Right click and it fires 25 blocks above wherever you're looking.
+It's a fishing rod. Right click and it fires 25 blocks above wherever you're looking.
 
-## Download
-Grab the jar from [`releases/`](releases/) and drop it in your server's `plugins` folder. Vanilla clients can join.
+Download on [Github](https://github.com/pearitongtwin/WitherCannon) & [Modrinth](https://modrinth.com/plugin/unstable-smp-withercannon).
 
 ## Commands
 All op only.
@@ -26,5 +25,22 @@ Press F with the rod to switch to magazine mode. Shift + right click to set spot
 
 Your own skulls can't hurt you. Settings are in `plugins/WitherCannon/config.yml`.
 
-## Building
-`gradle build` with Java 21. The jar ends up in `build/libs/`.
+# Building from source
+Requirements:
+ - JDK 25
+
+## Linux/macOS
+ - Builds all versions of the plugin: `./gradlew build`
+ - Builds one version of the plugin: `./gradlew :mc-<version>:build`
+
+Example:
+ - `./gradlew :mc-1.21.11:build` builds the plugin for Minecraft 1.21.11
+
+## Windows
+ - Builds all versions of the plugin: `.\gradlew.bat build`
+ - Builds one version of the plugin: `.\gradlew.bat :mc-<version>:build`
+
+Example:
+ - `.\gradlew.bat :mc-1.21.11:build` builds the plugin for Minecraft 1.21.11
+
+The jars are in `versions/<version>/build/libs`.
