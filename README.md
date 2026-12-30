@@ -6,8 +6,6 @@ One to one creation of Unstable SMP's wither cannon. I pulled the numbers from a
 
 It's a fishing rod. Right click and it fires 25 blocks above wherever you're looking.
 
-This mod is server side, you do not need to have a Fabric Client or have the mod installed to join a server with this.
-
 Download on [Github](https://github.com/pearitongtwin/WitherCannon) & [Modrinth](https://modrinth.com/plugin/unstable-smp-withercannon).
 
 ## Fabric API
