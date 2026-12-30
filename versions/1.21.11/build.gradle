@@ -1,0 +1,5 @@
+apply from: rootProject.file('gradle/mod-common.gradle')
+
+dependencies {
+    compileOnly "io.papermc.paper:paper-api:${project.paper_version}"
+}

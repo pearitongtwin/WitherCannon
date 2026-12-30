@@ -1,10 +1,10 @@
-name: Build WitherCannon Fabric JAR
+name: Build WitherCannon Paper JAR
 
 on:
   push:
-    branches: [ fabric ]
+    branches: [ paper ]
   pull_request:
-    branches: [ fabric ]
+    branches: [ paper ]
   workflow_dispatch:
 
 jobs:

@@ -1,0 +1,47 @@
+apply plugin: 'java'
+
+version = "${rootProject.property('mod_version')}+${project.hasProperty('mc_label') ? project.property('mc_label') : project.property('minecraft_version')}"
+group = rootProject.property('maven_group')
+
+base {
+    archivesName = rootProject.property('archives_base_name')
+}
+
+def javaRelease = Integer.parseInt(project.property('java_release'))
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(javaRelease)
+    targetCompatibility = JavaVersion.toVersion(javaRelease)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaRelease
+}
+
+sourceSets.main.java.srcDirs = [rootProject.file('src/main/java')]
+sourceSets.main.resources.srcDirs = [rootProject.file('src/main/resources')]
+
+processResources {
+    def tokens = [
+            version     : project.version.toString(),
+            api_version : project.property('api_version')
+    ]
+    inputs.properties(tokens)
+    filteringCharset = 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand tokens
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+            'Built-By': 'Pearit',
+            'Implementation-Title': 'Wither Cannon',
+            'Implementation-Vendor': 'Pearit',
+            'Created-By-Author': 'Pearit',
+            'Credits': 'Wither Cannon - made by Pearit. All credit goes to Pearit.'
+        )
+    }
+}

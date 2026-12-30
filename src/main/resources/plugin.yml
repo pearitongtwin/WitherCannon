@@ -3,7 +3,7 @@ version: '${version}'
 main: dev.withercannon.WitherCannonPlugin
 authors: [Pearit]
 contributors: [UsingBranz]
-api-version: '1.21'
+api-version: '${api_version}'
 description: 1:1 recreation of the wither cannon from "Wither Cannon Fail #9" - Made by Pearit.
 commands:
   withercannon:
