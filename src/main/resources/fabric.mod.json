@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "withercannon",
+  "version": "${version}",
+  "name": "Wither Cannon",
+  "description": "One to one creation of Unstable SMP's wither cannon. Made by Pearit.",
+  "authors": ["Pearit"],
+  "contributors": ["UsingBranz"],
+  "custom": { "credits": "Wither Cannon - made by Pearit. All credit goes to Pearit." },
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.withercannon.WitherCannonMod"] },
+  "mixins": ["withercannon.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

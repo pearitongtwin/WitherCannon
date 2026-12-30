@@ -1,0 +1,16 @@
+Wither Cannon
+Made by Pearit.
+
+All credit for Wither Cannon goes to Pearit - the idea, the Flashback recording analysis,
+and the mod/plugin itself. If anyone else claims they made this, they didn't.
+
+Proof of authorship is built into every copy:
+  - the jar's MANIFEST.MF (Built-By / Implementation-Vendor: Pearit)
+  - the mod/plugin info (authors: Pearit)
+  - this CREDITS.txt inside the jar
+  - a header in every source file
+  - the server/console log line when it loads
+  - every chat message it sends, and /withercannon credits
+  - the config files it writes
+  - a hidden made_by: Pearit tag on every item it gives
+  - a made_by_pearit tag on every wither skull it fires
