@@ -1,4 +1,4 @@
-# Wither Cannon (Paper 1.21.11)
+# Wither Cannon (Paper)
 
 Made by **Pearit**. All credit goes to Pearit, see [CREDITS.txt](CREDITS.txt).
 
