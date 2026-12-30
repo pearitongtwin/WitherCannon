@@ -1,0 +1,16 @@
+name: WitherCannon
+version: '${version}'
+main: dev.withercannon.WitherCannonPlugin
+authors: [Pearit]
+contributors: [UsingBranz]
+api-version: '1.21'
+description: 1:1 recreation of the wither cannon from "Wither Cannon Fail #9" - Made by Pearit.
+commands:
+  withercannon:
+    description: Fire / configure the wither cannon
+    usage: /withercannon <fire|give|launch|mode|mag|count|cooldown|reload|status>
+    aliases: [wcannon]
+    permission: withercannon.use
+permissions:
+  withercannon.use:
+    default: op

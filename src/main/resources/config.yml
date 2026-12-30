@@ -1,0 +1,38 @@
+# Wither Cannon - Made by Pearit. All credit goes to Pearit.
+# defaults match the "Wither Cannon Fail #9" recording
+
+# skulls per shot (2000 lagged the server in the recording)
+count: 2000
+# blocks per tick
+speed: 1.6
+# how wide the skulls spread out
+spread: 2.0
+# blue skulls
+blue: true
+no-gravity: true
+# keep skulls flying straight at full speed
+lock-velocity: true
+# set the player as the skulls' owner
+set-owner: false
+# ticks between shots (20 = 1 second)
+cooldown-ticks: 20
+
+magazine:
+  # ticks between magazine shots (100 = 5 seconds)
+  delay-ticks: 100
+  # start over at spot 1 after the last one
+  loop: false
+  # shots fired when you set a target but no spots
+  target-shots: 5
+
+# where shots come from: target (above where you look), feet, or above (above you)
+# players can change their own with /withercannon launch
+launch:
+  mode: target
+  height: 25.0
+
+# your own skulls don't hurt you
+protect-shooter: true
+
+# don't touch
+config-version: 2

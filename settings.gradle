@@ -1,17 +1,1 @@
-pluginManagement {
-    repositories {
-        maven { url = 'https://maven.fabricmc.net/' }
-        maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
-        gradlePluginPortal()
-    }
-}
-dependencyResolutionManagement {
-    repositories {
-        maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
-    }
-}
-rootProject.name = 'WitherCannon-fabric'
-
-include 'mc-1.21.11'
-
-project(':mc-1.21.11').projectDir = file('versions/1.21.11')
+rootProject.name = 'WitherCannon-paper'

@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "dev.withercannon.mixin",
-  "compatibilityLevel": "${mixin_compat}",
-  "mixins": ["SwapHandsMixin"],
-  "injectors": { "defaultRequire": 1 }
-}

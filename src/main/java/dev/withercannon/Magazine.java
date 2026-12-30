@@ -4,136 +4,137 @@
  */
 package dev.withercannon;
 
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.World;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 
-import java.io.BufferedWriter;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.File;
+import java.io.IOException;
 import java.util.*;
 
 public final class Magazine {
-
-    public record Spot(ResourceKey<Level> dim, Vec3 pos, float yRot, float xRot) {}
 
     private static class Run {
         int shot;
         int wait;
     }
 
-    private static final Map<UUID, List<Spot>> spots = new HashMap<>();
-    private static final Map<UUID, Run> running = new HashMap<>();
-    private static final Set<UUID> magMode = new HashSet<>();
-    private static final Map<UUID, UUID> targets = new HashMap<>();
-    private static final Map<UUID, String> targetNames = new HashMap<>();
-    private static final Map<UUID, Double> targetHeights = new HashMap<>();
-    private static int ticks;
+    private final WitherCannonPlugin plugin;
+    private final File file;
+    private final Map<UUID, List<Location>> spots = new HashMap<>();
+    private final Map<UUID, Run> running = new HashMap<>();
+    private final Set<UUID> magMode = new HashSet<>();
+    private final Map<UUID, UUID> targets = new HashMap<>();
+    private final Map<UUID, Double> targetHeights = new HashMap<>();
+    private BukkitTask task;
+    private int ticks;
 
-    private Magazine() {}
-
-    private static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve("withercannon-spots.txt");
+    public Magazine(WitherCannonPlugin plugin) {
+        this.plugin = plugin;
+        file = new File(plugin.getDataFolder(), "spots.yml");
     }
 
-    public static boolean isMagazineMode(ServerPlayer p) {
-        return magMode.contains(p.getUUID());
+    public void start() {
+        load();
+        task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
     }
 
-    public static void setMagazineMode(ServerPlayer p, boolean on) {
-        if (on) magMode.add(p.getUUID());
-        else magMode.remove(p.getUUID());
+    public void stop() {
+        if (task != null) task.cancel();
+        running.clear();
+        save();
     }
 
-    public static List<Spot> spots(UUID id) {
+    public boolean isMagazineMode(Player p) {
+        return magMode.contains(p.getUniqueId());
+    }
+
+    public void setMagazineMode(Player p, boolean on) {
+        if (on) magMode.add(p.getUniqueId());
+        else magMode.remove(p.getUniqueId());
+    }
+
+    public List<Location> spots(UUID id) {
         return spots.computeIfAbsent(id, k -> new ArrayList<>());
     }
 
-    public static int addSpot(ServerPlayer p) {
-        List<Spot> list = spots(p.getUUID());
-        list.add(new Spot(p.level().dimension(), p.position(), p.getYRot(), p.getXRot()));
+    public int addSpot(Player p) {
+        List<Location> list = spots(p.getUniqueId());
+        list.add(p.getLocation());
         save();
         return list.size();
     }
 
-    public static boolean removeLast(ServerPlayer p) {
-        List<Spot> list = spots(p.getUUID());
+    public boolean removeLast(Player p) {
+        List<Location> list = spots(p.getUniqueId());
         if (list.isEmpty()) return false;
         list.remove(list.size() - 1);
         save();
         return true;
     }
 
-    public static boolean removeAt(ServerPlayer p, int num) {
-        List<Spot> list = spots(p.getUUID());
+    public boolean removeAt(Player p, int num) {
+        List<Location> list = spots(p.getUniqueId());
         if (num < 1 || num > list.size()) return false;
         list.remove(num - 1);
         save();
         return true;
     }
 
-    public static void clear(ServerPlayer p) {
-        spots(p.getUUID()).clear();
+    public void clear(Player p) {
+        spots(p.getUniqueId()).clear();
         save();
     }
 
-    public static void setTarget(ServerPlayer shooter, ServerPlayer target, Double height) {
-        targets.put(shooter.getUUID(), target.getUUID());
-        targetNames.put(shooter.getUUID(), target.getName().getString());
-        if (height != null) targetHeights.put(shooter.getUUID(), height);
-        else targetHeights.remove(shooter.getUUID());
+    public void setTarget(Player shooter, Player target, Double height) {
+        targets.put(shooter.getUniqueId(), target.getUniqueId());
+        if (height != null) targetHeights.put(shooter.getUniqueId(), height);
+        else targetHeights.remove(shooter.getUniqueId());
     }
 
-    public static void clearTarget(ServerPlayer shooter) {
-        targets.remove(shooter.getUUID());
-        targetNames.remove(shooter.getUUID());
-        targetHeights.remove(shooter.getUUID());
+    public void clearTarget(Player shooter) {
+        targets.remove(shooter.getUniqueId());
+        targetHeights.remove(shooter.getUniqueId());
     }
 
-    public static String targetName(ServerPlayer shooter) {
-        return targetNames.get(shooter.getUUID());
+    public String targetName(Player shooter) {
+        UUID t = targets.get(shooter.getUniqueId());
+        if (t == null) return null;
+        String name = Bukkit.getOfflinePlayer(t).getName();
+        return name != null ? name : t.toString();
     }
 
-    public static double targetHeight(ServerPlayer shooter, CannonConfig cfg) {
-        return targetHeights.getOrDefault(shooter.getUUID(), cfg.launchHeight);
+    public double targetHeight(Player shooter) {
+        return targetHeights.getOrDefault(shooter.getUniqueId(), plugin.settings().launchHeight());
     }
 
-    public static int shots(UUID id, CannonConfig cfg) {
+    private int shots(UUID id) {
         int n = spots(id).size();
-        if (n == 0 && targets.containsKey(id)) return cfg.magazineTargetShots;
+        if (n == 0 && targets.containsKey(id)) return plugin.settings().magazineTargetShots();
         return n;
     }
 
-    public static boolean isRunning(ServerPlayer p) {
-        return running.containsKey(p.getUUID());
+    public boolean isRunning(Player p) {
+        return running.containsKey(p.getUniqueId());
     }
 
-    public static boolean begin(ServerPlayer p, CannonConfig cfg) {
-        if (shots(p.getUUID(), cfg) == 0) return false;
-        running.put(p.getUUID(), new Run());
+    public boolean begin(Player p) {
+        if (shots(p.getUniqueId()) == 0) return false;
+        running.put(p.getUniqueId(), new Run());
         return true;
     }
 
-    public static void halt(ServerPlayer p) {
-        running.remove(p.getUUID());
+    public void halt(Player p) {
+        running.remove(p.getUniqueId());
     }
 
-    public static void reset() {
-        running.clear();
-        magMode.clear();
-        targets.clear();
-        targetNames.clear();
-        targetHeights.clear();
-    }
+    private void tick() {
+        Settings cfg = plugin.settings();
 
-    public static void tick(MinecraftServer server, CannonConfig cfg) {
         Iterator<Map.Entry<UUID, Run>> it = running.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<UUID, Run> e = it.next();
@@ -144,90 +145,92 @@ public final class Magazine {
                 continue;
             }
 
-            int total = shots(id, cfg);
+            int total = shots(id);
             if (total == 0) {
                 it.remove();
                 continue;
             }
             if (run.shot >= total) run.shot = 0;
 
-            ServerPlayer owner = server.getPlayerList().getPlayer(id);
+            Player owner = Bukkit.getPlayer(id);
             String num = (run.shot + 1) + "/" + total;
             UUID targetId = targets.get(id);
             if (targetId != null) {
-                ServerPlayer t = server.getPlayerList().getPlayer(targetId);
-                if (t != null && t.isAlive()) {
-                    double h = targetHeights.getOrDefault(id, cfg.launchHeight);
-                    Cannon.fire(t.level(), t.position().add(0, h, 0), t.getYRot(), 90, cfg.count, cfg, owner);
-                    notify(owner, "Magazine: fired above " + t.getName().getString() + " " + num);
+                Player t = Bukkit.getPlayer(targetId);
+                if (t != null && !t.isDead()) {
+                    double h = targetHeights.getOrDefault(id, cfg.launchHeight());
+                    plugin.cannon().fire(t.getLocation().add(0, h, 0), cfg.count(), owner);
+                    notify(owner, "Magazine: fired above " + t.getName() + " " + num);
                 } else {
                     notify(owner, "Magazine: target isn't online, skipped shot " + num);
                 }
             } else {
-                Spot s = spots(id).get(run.shot);
-                ServerLevel level = server.getLevel(s.dim());
-                if (level != null) Cannon.fire(level, s.pos(), s.yRot(), s.xRot(), cfg.count, cfg, owner);
+                plugin.cannon().fire(spots(id).get(run.shot), cfg.count(), owner);
                 notify(owner, "Magazine: fired spot " + num);
             }
 
             run.shot++;
-            run.wait = cfg.magazineDelayTicks - 1;
-            if (run.shot >= total && !cfg.magazineLoop) {
+            run.wait = cfg.magazineDelayTicks() - 1;
+            if (run.shot >= total && !cfg.magazineLoop()) {
                 it.remove();
                 notify(owner, "Magazine finished.");
             }
         }
 
         if (++ticks % 10 != 0) return;
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (!isMagazineMode(p) || !WitherCannonMod.isCannon(p.getMainHandItem())) continue;
-            List<Spot> list = spots(p.getUUID());
-            ServerLevel level = p.level();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!isMagazineMode(p) || !plugin.isCannon(p.getInventory().getItemInMainHand())) continue;
+            List<Location> list = spots(p.getUniqueId());
             for (int i = 0; i < list.size(); i++) {
-                Spot s = list.get(i);
-                if (!s.dim().equals(level.dimension())) continue;
-                level.sendParticles(p, i == 0 ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.SOUL_FIRE_FLAME,
-                        true, true, s.pos().x, s.pos().y + 0.2, s.pos().z, 6, 0.15, 0.15, 0.15, 0);
+                Location l = list.get(i);
+                if (l.getWorld() != p.getWorld()) continue;
+                Particle particle = i == 0 ? Particle.HAPPY_VILLAGER : Particle.SOUL_FIRE_FLAME;
+                p.spawnParticle(particle, l.getX(), l.getY() + 0.2, l.getZ(), 6, 0.15, 0.15, 0.15, 0);
             }
         }
     }
 
-    private static void notify(ServerPlayer p, String text) {
-        if (p != null) WitherCannonMod.actionBar(p, text);
+    private void notify(Player p, String text) {
+        if (p != null) plugin.actionBar(p, text);
     }
 
-    public static void load() {
+    private void load() {
         spots.clear();
-        if (!Files.exists(file())) return;
-        try {
-            for (String line : Files.readAllLines(file())) {
-                if (line.isBlank() || line.startsWith("#")) continue;
-                String[] a = line.trim().split("\\|");
-                try {
-                    UUID id = UUID.fromString(a[0]);
-                    ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, Identifier.parse(a[1]));
-                    Vec3 pos = new Vec3(Double.parseDouble(a[2]), Double.parseDouble(a[3]), Double.parseDouble(a[4]));
-                    spots(id).add(new Spot(dim, pos, Float.parseFloat(a[5]), Float.parseFloat(a[6])));
-                } catch (Exception ex) {
-                    WitherCannonMod.LOG.warn("Skipping bad line in withercannon-spots.txt: {}", line);
+        if (!file.exists()) return;
+        YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
+        for (String key : yml.getKeys(false)) {
+            try {
+                List<Location> list = new ArrayList<>();
+                for (String line : yml.getStringList(key)) {
+                    String[] a = line.split(";");
+                    World w = Bukkit.getWorld(a[0]);
+                    if (w == null) continue;
+                    list.add(new Location(w, Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]),
+                            Float.parseFloat(a[4]), Float.parseFloat(a[5])));
                 }
+                spots.put(UUID.fromString(key), list);
+            } catch (Exception ex) {
+                plugin.getLogger().warning("Skipping bad entry in spots.yml: " + key);
             }
-        } catch (Exception e) {
-            WitherCannonMod.LOG.warn("Couldn't read withercannon-spots.txt: {}", e.toString());
         }
     }
 
-    private static void save() {
-        try (BufferedWriter w = Files.newBufferedWriter(file())) {
-            w.write("# Wither Cannon magazine spots - made by Pearit.\n# uuid|dimension|x|y|z|yaw|pitch\n");
-            for (Map.Entry<UUID, List<Spot>> e : spots.entrySet()) {
-                for (Spot s : e.getValue()) {
-                    w.write(e.getKey() + "|" + s.dim().identifier() + "|" + s.pos().x + "|" + s.pos().y + "|" + s.pos().z
-                            + "|" + s.yRot() + "|" + s.xRot() + "\n");
-                }
+    private void save() {
+        YamlConfiguration yml = new YamlConfiguration();
+        yml.options().setHeader(List.of("Wither Cannon magazine spots - made by Pearit."));
+        spots.forEach((id, list) -> {
+            if (list.isEmpty()) return;
+            List<String> lines = new ArrayList<>();
+            for (Location l : list) {
+                if (l.getWorld() == null) continue;
+                lines.add(l.getWorld().getName() + ";" + l.getX() + ";" + l.getY() + ";" + l.getZ() + ";" + l.getYaw() + ";" + l.getPitch());
             }
-        } catch (Exception e) {
-            WitherCannonMod.LOG.warn("Couldn't save withercannon-spots.txt: {}", e.toString());
+            yml.set(id.toString(), lines);
+        });
+        try {
+            yml.save(file);
+        } catch (IOException ex) {
+            plugin.getLogger().warning("Couldn't save spots.yml: " + ex.getMessage());
         }
     }
 }

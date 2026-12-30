@@ -1,18 +1,16 @@
-# Unstable Wither Cannon
+# Wither Cannon (Paper 1.21.11)
 
 Made by **Pearit**. All credit goes to Pearit, see [CREDITS.txt](CREDITS.txt).
 
 One to one creation of Unstable SMP's wither cannon. I pulled the numbers from a Flashback recording of the real one ("Wither Cannon Fail #9"): 2000 blue wither skulls fired straight down in a cone.
 
-It's a fishing rod. Right click and it fires 25 blocks above wherever you're looking.
+Its a fishing rod. Right click and it fires 25 blocks above wherever you're looking.
 
-Download on [Github](https://github.com/pearitongtwin/WitherCannon) & [Modrinth](https://modrinth.com/plugin/unstable-smp-withercannon).
-
-## Fabric API
-Fabric API is required for this mod to work. You can download it [here](https://modrinth.com/mod/fabric-api).
+## Download
+Grab the jar from [`releases/`](releases/) and drop it in your server's `plugins` folder. Vanilla clients can join.
 
 ## Commands
-All op only. `/wcannon` works too.
+All op only.
 
 - `/withercannon give [player]` gives you the rod
 - `/withercannon fire [count]`
@@ -26,24 +24,7 @@ Press F with the rod to switch to magazine mode. Shift + right click to set spot
 
 `/withercannon mag target <player> [height]` makes every magazine shot go above that player instead.
 
-Your own skulls can't hurt you. Settings are in `config/withercannon.properties`.
+Your own skulls can't hurt you. Settings are in `plugins/WitherCannon/config.yml`.
 
-# Building from source
-Requirements:
- - JDK 25
-
-## Linux/macOS
- - Builds all versions of the mod: `./gradlew build`
- - Builds one version of the mod: `./gradlew :mc-<version>:build`
-
-Example:
- - `./gradlew :mc-1.21.11:build` builds the mod for Minecraft 1.21.11
-
-## Windows
- - Builds all versions of the mod: `.\gradlew.bat build`
- - Builds one version of the mod: `.\gradlew.bat :mc-<version>:build`
-
-Example:
- - `.\gradlew.bat :mc-1.21.11:build` builds the mod for Minecraft 1.21.11
-
-The jars are in `versions/<version>/build/libs`.
+## Building
+`gradle build` with Java 21. The jar ends up in `build/libs/`.
